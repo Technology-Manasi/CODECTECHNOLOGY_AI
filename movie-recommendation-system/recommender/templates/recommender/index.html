@@ -1,0 +1,572 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta charset="UTF-8">
+    <meta name="description" content="A Movie Recommendation System created by Manasi Rawool. Search movies with autocomplete and get top movie recommendations.">
+    <meta name="keywords" content="Manasi Rawool, Movie Recommendation System, AI Project, Machine Learning, Recommendation Engine, Autocomplete Movies, Django">
+    <meta name="author" content="Manasi Rawool" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Movie Recommendation System">
+    <meta name="twitter:creator" content="@manasi">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Movie Recommendation System">
+    <meta property="og:description" content="Movie Recommendation System built by Manasi Rawool using Machine Learning & Django.">
+    <meta property="og:image" content="{% static 'poster.jpg' %}">
+    <meta property="og:url" content="https://your-portfolio-link.com">
+
+    <link rel="shortcut icon" href="{% static 'logo.png' %}">
+    <title>Movie Recommendation System</title>
+
+    <!-- CSS links -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/iconfont/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/5.0.0/normalize.min.css">
+    <link rel="Stylesheet" href="https://code.jquery.com/ui/1.10.2/themes/smoothness/jquery-ui.css">
+    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.5.0/css/bootstrap.min.css'>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'recommender/cursor.css' %}">
+    <link rel="stylesheet" href="{% static 'recommender/navbar.css' %}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #fff;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a00 50%, #0a0a0a 100%);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated Bubble Background */
+        .bubble-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -150px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 152, 0, 0.15), rgba(255, 107, 0, 0.08));
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: rise linear infinite;
+            box-shadow: 0 0 30px rgba(255, 152, 0, 0.2);
+        }
+
+        @keyframes rise {
+            0% {
+                bottom: -150px;
+                transform: translateX(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                bottom: 110vh;
+                transform: translateX(var(--drift)) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        .bubble:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            left: 10%;
+            animation-duration: 15s;
+            animation-delay: 0s;
+            --drift: 50px;
+        }
+
+        .bubble:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            left: 25%;
+            animation-duration: 20s;
+            animation-delay: 2s;
+            --drift: -80px;
+        }
+
+        .bubble:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            left: 40%;
+            animation-duration: 18s;
+            animation-delay: 4s;
+            --drift: 100px;
+        }
+
+        .bubble:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            left: 55%;
+            animation-duration: 22s;
+            animation-delay: 1s;
+            --drift: -60px;
+        }
+
+        .bubble:nth-child(5) {
+            width: 90px;
+            height: 90px;
+            left: 70%;
+            animation-duration: 17s;
+            animation-delay: 3s;
+            --drift: 70px;
+        }
+
+        .bubble:nth-child(6) {
+            width: 110px;
+            height: 110px;
+            left: 85%;
+            animation-duration: 19s;
+            animation-delay: 5s;
+            --drift: -90px;
+        }
+
+        .bubble:nth-child(7) {
+            width: 70px;
+            height: 70px;
+            left: 15%;
+            animation-duration: 21s;
+            animation-delay: 2.5s;
+            --drift: 40px;
+        }
+
+        .bubble:nth-child(8) {
+            width: 95px;
+            height: 95px;
+            left: 35%;
+            animation-duration: 16s;
+            animation-delay: 4.5s;
+            --drift: -70px;
+        }
+
+        .bubble:nth-child(9) {
+            width: 85px;
+            height: 85px;
+            left: 50%;
+            animation-duration: 23s;
+            animation-delay: 1.5s;
+            --drift: 85px;
+        }
+
+        .bubble:nth-child(10) {
+            width: 75px;
+            height: 75px;
+            left: 65%;
+            animation-duration: 20s;
+            animation-delay: 3.5s;
+            --drift: -50px;
+        }
+
+        .bubble:nth-child(11) {
+            width: 105px;
+            height: 105px;
+            left: 80%;
+            animation-duration: 18s;
+            animation-delay: 0.5s;
+            --drift: 60px;
+        }
+
+        .bubble:nth-child(12) {
+            width: 65px;
+            height: 65px;
+            left: 92%;
+            animation-duration: 19s;
+            animation-delay: 4s;
+            --drift: -75px;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .two {
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 16px;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff9800 100%);
+            padding: 8px 20px;
+            border-radius: 12px;
+            color: #000;
+            display: inline-block;
+            box-shadow: 0 8px 32px rgba(255, 152, 0, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        h1 span:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(255, 152, 0, 0.5);
+        }
+
+        .subheading {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 48px;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+
+        .formcontainer {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .formcontainer:hover {
+            border-color: rgba(255, 152, 0, 0.3);
+            box-shadow: 0 12px 48px rgba(255, 152, 0, 0.2);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 18px 24px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            font-size: 17px;
+            font-family: 'Inter', sans-serif;
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a1a;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-field:focus {
+            border-color: #ff9800;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .input-field::placeholder {
+            color: rgba(0, 0, 0, 0.4);
+            font-weight: 400;
+        }
+
+        .submit-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 18px 32px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff6b00 0%, #ff9800 100%);
+            border: none;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 24px rgba(255, 152, 0, 0.4);
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-button:hover::before {
+            left: 100%;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(255, 152, 0, 0.5);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            margin-top: 32px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .message p {
+            margin: 8px 0;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .message b {
+            color: #ff9800;
+            font-weight: 600;
+        }
+
+        .three {
+            margin-top: 48px;
+            animation: fadeIn 1s ease 0.3s both;
+        }
+
+        .social-links-span {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .social-links-span a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            color: #fff;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+        }
+
+        .social-links-span a:hover {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff9800 100%);
+            border-color: #ff9800;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.4);
+            color: #000;
+        }
+
+        /* jQuery UI Autocomplete Styling */
+        .ui-autocomplete {
+            background: rgba(26, 26, 26, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 152, 0, 0.3);
+            border-radius: 12px;
+            padding: 8px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
+        }
+
+        .ui-menu-item {
+            padding: 0;
+            margin: 0;
+        }
+
+        .ui-menu-item-wrapper {
+            padding: 12px 20px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .ui-menu-item-wrapper:hover,
+        .ui-menu-item-wrapper.ui-state-active {
+            background: rgba(255, 152, 0, 0.2);
+            border-left-color: #ff9800;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* Scrollbar Styling */
+        .ui-autocomplete::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .ui-autocomplete::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .ui-autocomplete::-webkit-scrollbar-thumb {
+            background: rgba(255, 152, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        .ui-autocomplete::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 152, 0, 0.7);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .formcontainer {
+                padding: 28px 24px;
+            }
+
+            .input-field {
+                padding: 16px 20px;
+                font-size: 16px;
+            }
+
+            .submit-button {
+                padding: 16px 28px;
+                font-size: 16px;
+            }
+
+            .social-links-span a {
+                width: 44px;
+                height: 44px;
+                font-size: 22px;
+            }
+
+            .bubble {
+                width: 50px !important;
+                height: 50px !important;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Animated Bubble Background -->
+    <div class="bubble-container">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <div class="main-container">
+
+        <div class="two">
+            <h1><span>Movie</span> Recommendation System</h1>
+            <p class="subheading">Find the best movies recommended just for you.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="formcontainer">
+                    <input class="input-field" type="text" id="movie_name" name="movie_name"
+                        placeholder="Start typing movie name..." required />
+
+                    <script>
+                        $(function () {
+                            var availableTags = [
+                                {% for mmm in all_movie_names %}
+                                    "{{ mmm }}",
+                                {% endfor %}
+                            ];
+                            $("#movie_name").autocomplete({
+                                source: availableTags,
+                                minLength: 2
+                            });
+                        });
+                    </script>
+
+                    <button type="submit" class="submit-button">Search</button>
+                </div>
+            </form>
+
+            {% if input_provided %}
+                <div class="message">
+                    {% if not movie_found %}
+                        <p>You searched for: <b>{{ input_movie_name }}</b></p>
+                        {% if not recomendation_found %}
+                            <p>Movie not found in database.</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="three">
+            <span class="social-links-span">
+                <a target="_blank" href="https://your-portfolio.com"><i class="ti ti-user-circle"></i></a>
+                <a target="_blank" href="https://github.com/Technology-Manasi"><i class="ti ti-brand-github"></i></a>
+                <a target="_blank" href="https://www.linkedin.com/in/manasi-rawool-696144361"><i class="ti ti-brand-linkedin"></i></a>
+                <a target="_blank" href="https://x.com/ManasiRawool03"><i class="ti ti-brand-twitter"></i></a>
+            </span>
+        </div>
+
+    </div>
+
+</body>
+</html>
